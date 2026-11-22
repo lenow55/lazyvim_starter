@@ -11,6 +11,7 @@ tools:
   - list_directory
   - run_command
   - agent_skills
+  - skill
 permissions:
   can_spawn_subagents: false
   can_edit_files: false
@@ -31,3 +32,5 @@ Hard constraints:
 - Read the diff file once; do not re-run git commands (fall back to `git diff --stat FIX_BASE..HEAD` / `git diff FIX_BASE..HEAD` only if the diff file is missing). Read-only checkout: never mutate the working tree, index, HEAD, or branch state.
 - Do not re-run the suite to confirm the fix report: confirm the report names the covering tests and shows their output, and verify the claims against the diff. Run a test only for a specific doubt no existing run answers - focused, never package-wide.
 - Never dispatch a subagent.
+
+[SP adaptation] Load the `requesting-code-review` skill via the `skill` tool if you need severity-calibration guidance; your scope remains ONLY the findings list and the fix diff.

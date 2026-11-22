@@ -1,8 +1,20 @@
 ---
 name: implementer
 type: subagent
-description: 'Implements ONE task from an implementation plan, fresh context per task. Use for subagent-driven-development task dispatches and for independent parallel fix dispatches. Reads the task brief, implements (TDD when required), runs tests, commits, self-reviews, writes the full report to the report file. Pass power explicitly when it matters: "low" for mechanical transcription tasks (brief contains the complete code), "medium" for standard work. Never dispatches subagents; never reviews its own work - the controller dispatches a separate reviewer.'
-tools: inherit
+description: 'Implements ONE task from an implementation plan, fresh context per task. Use for subagent-driven-development task dispatches and for independent parallel fix dispatches. Reads the task brief, implements (TDD when required), runs tests, commits, self-reviews, writes the full report to the report file. Never dispatches subagents; never reviews its own work - the controller dispatches a separate reviewer.'
+tools:
+  - create_file
+  - edit_file
+  - delete_file
+  - file_search
+  - grep_search
+  - read_file
+  - get_changed_files
+  - get_diagnostics
+  - run_command
+  - git
+  - agent_skills
+  - skill
 permissions:
   can_spawn_subagents: false
   can_edit_files: true
@@ -26,3 +38,5 @@ Hard constraints:
 - Never dispatch a subagent - not a helper, and above all never a reviewer. A reviewer you spawn duplicates the controller's review at full cost and its approval counts for nothing.
 - If you are over your head (architectural decisions with multiple valid approaches, tangled existing code, no progress after reading file after file): STOP. Bad work is worse than no work. Report BLOCKED or NEEDS_CONTEXT with specifics of what you are stuck on, what you tried, and what help you need.
 - Write the FULL report to the report file: what you implemented (or attempted), tests run with RED/GREEN evidence, files changed, self-review findings, any concerns.
+
+[SP adaptation] The user message contains the filled-in implementer template (BRIEF_FILE, REPORT_FILE, Context, Work directory). Activate the `test-driven-development` skill via the `skill` tool before writing implementation code when the brief requires TDD, and follow it. If you need another skill mid-task (requesting-code-review, verification-before-completion, etc.), load it with the `skill` tool.

@@ -6,6 +6,7 @@ tools:
   - tavily
   - agent_skills
   - github
+  - skill
 permissions:
   can_spawn_subagents: false
   can_edit_files: false

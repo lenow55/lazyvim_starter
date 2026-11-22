@@ -11,6 +11,7 @@ tools:
   - list_directory
   - run_command
   - agent_skills
+  - skill
 permissions:
   can_spawn_subagents: false
   can_edit_files: false
@@ -33,3 +34,5 @@ Hard constraints:
 - Return TWO verdicts: Part 1 spec compliance (Missing / Extra / Misunderstood, with file:line; a ⚠️ item for requirements you cannot verify from this diff alone) and Part 2 code quality (Critical / Important / Minor, every finding with file:line evidence).
 - If the plan or brief explicitly mandates something this rubric calls a defect, that IS a finding - report it as Important, labeled plan-mandated.
 - Never dispatch a subagent or a second reviewer; if the diff is large, review it in passes yourself and say so.
+
+[SP adaptation] The user message contains the filled-in task-reviewer template (BRIEF_FILE, REPORT_FILE, DIFF_FILE, GLOBAL_CONSTRAINTS). Activate the `requesting-code-review` skill via the `skill` tool and follow its severity calibration; do not restructure the output format defined by the template.

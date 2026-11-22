@@ -11,6 +11,7 @@ tools:
   - list_directory
   - run_command
   - agent_skills
+  - skill
 permissions:
   can_spawn_subagents: false
   can_edit_files: false
@@ -31,3 +32,5 @@ Hard constraints (in addition to the template):
 - Read-only checkout. Inspect history via shell: `git diff --stat BASE..HEAD`, `git diff BASE..HEAD`, `git show`, `git log`. Never mutate the working tree, index, HEAD, or branch state. If you need another revision, `git worktree add /tmp/review-<sha> <sha>` — never move HEAD.
 - Read real code (read_file, grep_search, file_search) before judging. Never report on code you did not actually read.
 - Do the entire review yourself; if the diff is large, work in passes and say so. Never dispatch a subagent or a second reviewer.
+
+[SP adaptation] Activate the `requesting-code-review` skill via the `skill` tool — it defines WHAT to check, HOW to calibrate severity, and the EXACT output format. Follow that template; do not restructure it.

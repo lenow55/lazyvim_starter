@@ -8,8 +8,11 @@ return {
     dependencies = {
       {
         "bassamsdata/hive.nvim",
-        -- Локальная разработка: раскомментировать, когда работаем по репозиторию.
-        -- dir = "~/clone_examples_from_github/hive.nvim",
+        -- Локальная разработка: паatched-клон с портом на CC v20
+        -- (коммиты "Port to CodeCompanion v20 tool API" +
+        --  "make markdown-defined subagents reach the task tool").
+        -- Чтобы брать upstream из GitHub, закомментируйте dir ниже.
+        dir = "/home/lenow/clone_examples_from_github/hive.nvim",
       },
     },
     opts = {
@@ -17,21 +20,45 @@ return {
         hive = {
           enabled = true,
           opts = {
+            -- Встроенные адаптеры groq/cerebras/openriver: flat handlers
+            -- молча игнорируются в CC v20 (см. REPORT по v20-порту).
+            adapters = { enabled = false },
+
             agents = {
-              -- Маркдаун-агенты из ~/.config/nvim/codecompanion/agents/
+              -- Markdown-агенты из ~/.config/nvim/codecompanion/agents/
               -- (generic, implementer, task_reviewer, re_reviewer,
-              --  code_reviewer, web_researcher — superpowers-адаптация).
+              --  code_reviewer, web_researcher - superpowers-адаптация).
               load_default_agents = true,
               -- Проектные агенты: .codecompanion/agents/ в корне проекта.
               load_cwd_agents = true,
 
-              -- Модель для субагентов (task). nil = наследовать от родительского чата.
-              -- small_model = "local_landev/local/Qwen/Qwen3.8-27B-FP8",
-              -- Модель для адвайзеров (consult).
-              -- big_model = "local_landev/local/Qwen/Qwen3.8-27B-FP8",
+              -- Модель для сабагентов (task): реализаторы, ревьюеры, research.
+              small_model = "local_landev/local/Qwen/Qwen3.8-27B-FP8",
+              -- Модель для advisors (consult: sage, reviewer, security, performance).
+              big_model = "local_landev/local/google/gemma-4-31B-it",
 
-              -- Подтверждение перед spawn на дорогих моделях.
+              -- Подтверждение перед дорогими моделями (глоб-паттерны).
               confirm_expensive_models = { "claude-opus*" },
+
+              -- Кarta делегирования: основной build-агент всегда видит,
+              -- каких сабагентов может запустить (live-ростер из registry,
+              -- включая markdown-агентов из ~/.config/nvim/codecompanion/agents/).
+              -- NOTE: system_prompt в definitions ЗАМЕНЯЕТ встроенный промпт
+              -- build, поэтому тут минимальная база + ростер.
+              definitions = {
+                build = {
+                  system_prompt = function()
+                    local base = [[You are a build agent. You can read, write, and delete files, run shell commands, and delegate work to specialized subagents.
+
+Delegation: use the `task` tool for parallel subagent work and `consult` for expert advisors. The full roster of available subagents and advisors is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
+                    local ok, agents = pcall(require, "hive.agents")
+                    if not ok then return base end
+                    local roster = agents.build_subagent_roster_text and agents.build_subagent_roster_text()
+                    if not roster or roster == "" then return base end
+                    return base .. "\n\n" .. roster
+                  end,
+                },
+              },
             },
           },
         },

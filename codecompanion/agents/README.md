@@ -1,21 +1,21 @@
 # Hive agents (markdown)
 
-Markdown-агенты для [hive.nvim](https://github.com/bassamsdata/hive.nvim). Файлы из этого
-каталога глобально загружаются в registry hive при старте CodeCompanion и становятся
-доступны в `task`-инструменте (субагенты) и `consult`-инструменте (адвайзеры с
+Markdown agents for [hive.nvim](https://github.com/bassamsdata/hive.nvim). Files in this
+directory are loaded globally into the hive registry at CodeCompanion startup and become
+available in the `task` tool (subagents) and the `consult` tool (advisors with
 `is_advisor: true`).
 
-## Шаблон
+## Template
 
 ```markdown
 ---
-name: my-agent          # уникальный id, его использует task tool (subagent_type)
-type: subagent          # subagent — для task; agent — первичный (переключается ]o)
-description: ...        # попадает в roster (описание инструмента task)
-tools:                  # список имён инструментов CodeCompanion v20
+name: my-agent          # unique id, used as subagent_type in the task tool
+type: subagent          # subagent - for task; agent - primary (switched with ]o)
+description: ...        # shown in the roster (task tool description)
+tools:                  # list of CodeCompanion v20 tool names
   - read_file
-  # или:
-tools: inherit          # унаследовать активный набор инструментов родительского чата
+  # or:
+tools: inherit          # inherit the parent chat's active toolset
 permissions:
   can_spawn_subagents: false
   can_edit_files: false
@@ -28,53 +28,39 @@ opts:
   auto_submit_success: true
 ---
 
-Текст после frontmatter — системный промпт агента (первый заголовок `# ...` срезается).
+Text after the frontmatter becomes the agent system prompt (a leading `# ...` header line is stripped).
 ```
 
-### Ключевые моменты
+### Key points
 
-- **`tools: inherit`** — субагент получает ровно тот набор инструментов, который активен у
-  родительского чата в момент spawn. Используется у `generic` и `implementer`
-  (полный арсенал, как у build-агента). `generic` — аналог `tools = "inherit"` из
-  `codecompanion-subagents.nvim`.
-- **`is_advisor: true`** (добавить в frontmatter) — агент попадает в enum `consult`
-  вместо `task`.
-- **`hidden: true`** — чат субагента не показывает отдельное окно; статус виден в родительском
-  чате (строка SubAgent + `]s`/`]S` для навигации).
-- Проектные агенты (`<project>/.codecompanion/agents/`) перезаписывают глобальные с тем же
-  именем; `agents.definitions` в конфиге перезаписывает и те, и другие.
-- Перезапуск: агенты читаются при `:Lazy load codecompanion.nvim` / рестарте nvim.
+- **`tools: inherit`** — the subagent receives exactly the toolset active in the parent chat
+  at spawn time. Used by `generic` (analog of `tools = "inherit"` from
+  codecompanion-subagents.nvim). Reviewers get an explicit read-only list.
+- **`is_advisor: true`** (add to frontmatter) — the agent goes into the `consult` enum
+  instead of `task`.
+- **`hidden: true`** — the subagent chat does not open a separate window; status is shown in
+  the parent chat (SubAgent line + `]s`/`]S` for navigation).
+- Project agents (`<project>/.codecompanion/agents/`) override global agents with the same
+  name; `agents.definitions` in the config overrides both.
+- Note: subagents only receive the `task` tool's `prompt` parameter — they do NOT see the
+  parent conversation history. Describe that honestly in the agent `description`.
+- Reload: agents are read on `:Lazy load codecompanion.nvim` / Neovim restart.
 
-## Агенты в этом каталоге (superpowers-адаптация)
+## Agents in this directory (superpowers-adapted)
 
-Шесть субагентов из `codecompanion-subagents.nvim` (`lua/plugins/agent/subagents.lua`),
-перенесённые в markdown-формат hive. Названия совпадают, поэтому `task`-инструмент
-вызывает их тем же `subagent_type`.
+Six subagents ported from codecompanion-subagents.nvim (`lua/plugins/agent/subagents.lua`)
+into hive markdown format. Names match, so the `task` tool calls them with the same
+`subagent_type`.
 
-| Агент | Назначение | Инструменты |
+| Agent | Purpose | Tools |
 |---|---|---|
-| `generic` | Универсальный субагент, видит весь контекст родителя | `inherit` |
-| `implementer` | Реализация одной задачи из плана (TDD, отчёт в файл) | `inherit` |
-| `task_reviewer` | Ревью одной задачи: spec compliance + качество, read-only | read/grep/search/changed/diagnostics/list/command/agent_skills |
-| `re_reviewer` | Scoped re-review после фикс-раунда: вердикты по findings | read/grep/search/changed/diagnostics/list/command/agent_skills |
-| `code_reviewer` | Senior-ревью git-диапазона BASE..HEAD | read/grep/search/changed/diagnostics/list/command/agent_skills |
-| `web_researcher` | Веб-исследование с цитатами | `tavily`, `agent_skills`, `github` |
+| `generic` | General-purpose subagent; sees only the prompt | `inherit` |
+| `implementer` | Implements ONE task from a plan (TDD, report to file) | explicit write + command list incl. `skill` |
+| `task_reviewer` | Review one task: spec compliance + quality, read-only | read/grep/search/changed/diagnostics/list/command/agent_skills/skill |
+| `re_reviewer` | Scoped re-review after a fix round: verdicts on findings | read/grep/search/changed/diagnostics/list/command/agent_skills/skill |
+| `code_reviewer` | Senior review of a git range BASE..HEAD | read/grep/search/changed/diagnostics/list/command/agent_skills/skill |
+| `web_researcher` | Web research with citations | `tavily`, `agent_skills`, `github`, `skill` |
 
-Примечания по переносу:
-
-- `context_mode`/`context_spec`/`result_spec` из `codecompanion-subagents.nvim` в hive
-  отсутствуют — контекст задаётся промптом задачи (prompt в `task`), а формат ответа —
-  системным промптом агента.
-- `default_power` (low/medium) не переносится: в hive модель субагента выбирается
-  `agents.small_model` (или `:Hive model small <adapter/model>` / `vim.g.HIVE_SMALL_MODEL`).
-- `git` из `tools` в `codecompanion-subagents.nvim` заменён на `run_command`
-  (hive-инструменты git отсутствуют; ревюеры и так используют `git ...` через shell).
-- `mcp_servers = "inherit"` не нужен: MCP-инструменты унаследовываются с чатом.
-
-## Пример: свой субагент
-
-Создайте `<your>.md` с frontmatter выше. После перезагрузки:
-
-- LLM видит его в описании `task` (раздел **Available subagents**) и в enum `subagent_type`;
-- вызов: `task(tasks=[{subagent_type: "<your>", description: "...", prompt: "..."}])`;
-- проектную переопределение — `<project>/.codecompanion/agents/<your>.md`.
+All reviewers/implementers can load superpowers skills (`test-driven-development`,
+`requesting-code-review`, ...) via the hive `skill` tool — the agents are pointed to the
+right skill in their `[SP adaptation]` prompt sections.
