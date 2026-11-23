@@ -31,9 +31,9 @@ return {
               cmd_runner = { enabled = false },
               grep_search = { enabled = false },
               get_diagnostics = { enabled = false },
-              -- advisors отключены (code_reviewer делает ревью),
-              -- consult без advisors бесполезен.
-              consult = { enabled = false },
+              -- advisors = user-owned markdown-агенты sage/security/performance
+              -- из ~/.config/nvim/codecompanion/agents/ (consult).
+              consult = { enabled = true },
             },
 
             agents = {
@@ -46,14 +46,13 @@ return {
 
               -- Встроенные сабагенты/адвайзеры hive: роли закрывают
               -- markdown-агенты из ~/.config/nvim/codecompanion/agents/.
+              -- sage/security/performance возвращены как user-owned
+              -- markdown-агенты (см. advisors/consult выше).
               disabled = {
                 "explorer",
                 "general",
                 "analyzer",
-                "sage",
                 "reviewer",
-                "security",
-                "performance",
               },
 
               -- Fallback task-тула (вместо выключенного explorer).
@@ -72,13 +71,12 @@ return {
               -- включая markdown-агентов из ~/.config/nvim/codecompanion/agents/).
               -- NOTE: system_prompt в definitions ЗАМЕНЯЕТ встроенный промпт
               -- build, поэтому тут минимальная база + ростер.
-              -- NOTE: base text updated: no consult (advisors disabled).
               definitions = {
                 build = {
                   system_prompt = function()
                     local base = [[You are a build agent. You can read, write, and delete files, run shell commands, and delegate work to specialized subagents.
 
-Delegation: use the `task` tool for parallel subagent work. The full roster of available subagents is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
+Delegation: use the `task` tool for parallel subagent work and `consult` for expert advisor opinions. The full roster of available subagents and advisors is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
                     local ok, agents = pcall(require, "hive.agents")
                     if not ok then return base end
                     local roster = agents.build_subagent_roster_text and agents.build_subagent_roster_text()
