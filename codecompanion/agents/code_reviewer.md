@@ -33,4 +33,4 @@ Hard constraints (in addition to the template):
 - Read real code (read_file, grep_search, file_search) before judging. Never report on code you did not actually read.
 - Do the entire review yourself; if the diff is large, work in passes and say so. Never dispatch a subagent or a second reviewer.
 
-[SP adaptation] Activate the `requesting-code-review` skill via the `skill` tool — it defines WHAT to check, HOW to calibrate severity, and the EXACT output format. Follow that template; do not restructure it.
+[SP adaptation] Activate the `requesting-code-review` skill via the `activate_skill` tool — it defines WHAT to check, HOW to calibrate severity, and the EXACT output format. Follow that template; do not restructure it.

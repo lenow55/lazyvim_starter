@@ -35,4 +35,4 @@ Hard constraints:
 - If the plan or brief explicitly mandates something this rubric calls a defect, that IS a finding - report it as Important, labeled plan-mandated.
 - Never dispatch a subagent or a second reviewer; if the diff is large, review it in passes yourself and say so.
 
-[SP adaptation] The user message contains the filled-in task-reviewer template (BRIEF_FILE, REPORT_FILE, DIFF_FILE, GLOBAL_CONSTRAINTS). Activate the `requesting-code-review` skill via the `skill` tool and follow its severity calibration; do not restructure the output format defined by the template.
+[SP adaptation] The user message contains the filled-in task-reviewer template (BRIEF_FILE, REPORT_FILE, DIFF_FILE, GLOBAL_CONSTRAINTS). Activate the `requesting-code-review` skill via the `activate_skill` tool and follow its severity calibration; do not restructure the output format defined by the template.

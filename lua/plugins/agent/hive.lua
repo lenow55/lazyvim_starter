@@ -24,6 +24,18 @@ return {
             -- молча игнорируются в CC v20 (см. REPORT по v20-порту).
             adapters = { enabled = false },
 
+            -- Кастомные тулы hive, дублирующие встроенные CodeCompanion:
+            -- отключаем — используем только CC-версии (run_command с judge,
+            -- grep_search, get_diagnostics).
+            tools = {
+              cmd_runner = { enabled = false },
+              grep_search = { enabled = false },
+              get_diagnostics = { enabled = false },
+              -- advisors отключены (code_reviewer делает ревью),
+              -- consult без advisors бесполезен.
+              consult = { enabled = false },
+            },
+
             agents = {
               -- Markdown-агенты из ~/.config/nvim/codecompanion/agents/
               -- (generic, implementer, task_reviewer, re_reviewer,
@@ -31,6 +43,21 @@ return {
               load_default_agents = true,
               -- Проектные агенты: .codecompanion/agents/ в корне проекта.
               load_cwd_agents = true,
+
+              -- Встроенные сабагенты/адвайзеры hive: роли закрывают
+              -- markdown-агенты из ~/.config/nvim/codecompanion/agents/.
+              disabled = {
+                "explorer",
+                "general",
+                "analyzer",
+                "sage",
+                "reviewer",
+                "security",
+                "performance",
+              },
+
+              -- Fallback task-тула (вместо выключенного explorer).
+              default_task_subagent = "generic",
 
               -- Модель для сабагентов (task): реализаторы, ревьюеры, research.
               small_model = "local_landev/local/Qwen/Qwen3.8-27B-FP8",
@@ -45,12 +72,13 @@ return {
               -- включая markdown-агентов из ~/.config/nvim/codecompanion/agents/).
               -- NOTE: system_prompt в definitions ЗАМЕНЯЕТ встроенный промпт
               -- build, поэтому тут минимальная база + ростер.
+              -- NOTE: base text updated: no consult (advisors disabled).
               definitions = {
                 build = {
                   system_prompt = function()
                     local base = [[You are a build agent. You can read, write, and delete files, run shell commands, and delegate work to specialized subagents.
 
-Delegation: use the `task` tool for parallel subagent work and `consult` for expert advisors. The full roster of available subagents and advisors is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
+Delegation: use the `task` tool for parallel subagent work. The full roster of available subagents is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
                     local ok, agents = pcall(require, "hive.agents")
                     if not ok then return base end
                     local roster = agents.build_subagent_roster_text and agents.build_subagent_roster_text()

@@ -33,4 +33,4 @@ Hard constraints:
 - Do not re-run the suite to confirm the fix report: confirm the report names the covering tests and shows their output, and verify the claims against the diff. Run a test only for a specific doubt no existing run answers - focused, never package-wide.
 - Never dispatch a subagent.
 
-[SP adaptation] Load the `requesting-code-review` skill via the `skill` tool if you need severity-calibration guidance; your scope remains ONLY the findings list and the fix diff.
+[SP adaptation] Load the `requesting-code-review` skill via the `activate_skill` tool if you need severity-calibration guidance; your scope remains ONLY the findings list and the fix diff.
