@@ -1,4 +1,4 @@
-if vim.g.lazyvim_codecompanion ~= true then
+if vim.g.lazyvim_hive ~= true then
   return {}
 end
 
@@ -28,6 +28,10 @@ return {
             -- отключаем — используем только CC-версии (run_command с judge,
             -- grep_search, get_diagnostics).
             tools = {
+              -- task не блокирует чат: сабагенты стартуют в фоне,
+              -- результат приходит отдельным сообщением [task_result batch=...],
+              -- когда чат свободен (можно писать уточнения во время работы).
+              async_delivery = true,
               cmd_runner = { enabled = false },
               grep_search = { enabled = false },
               get_diagnostics = { enabled = false },
@@ -74,13 +78,18 @@ return {
               definitions = {
                 build = {
                   system_prompt = function()
-                    local base = [[You are a build agent. You can read, write, and delete files, run shell commands, and delegate work to specialized subagents.
+                    local base =
+                      [[You are a build agent. You can read, write, and delete files, run shell commands, and delegate work to specialized subagents.
 
 Delegation: use the `task` tool for parallel subagent work and `consult` for expert advisor opinions. The full roster of available subagents and advisors is below. Subagents are fire-and-forget: they only see the `prompt` you pass, not this conversation, so make each prompt self-contained (files, paths, constraints, expected output).]]
                     local ok, agents = pcall(require, "hive.agents")
-                    if not ok then return base end
+                    if not ok then
+                      return base
+                    end
                     local roster = agents.build_subagent_roster_text and agents.build_subagent_roster_text()
-                    if not roster or roster == "" then return base end
+                    if not roster or roster == "" then
+                      return base
+                    end
                     return base .. "\n\n" .. roster
                   end,
                 },
