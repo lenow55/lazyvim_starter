@@ -25,6 +25,8 @@ opts:
   hidden: true
   auto_submit_errors: true
   auto_submit_success: true
+hooks:
+  on_created: agent_hooks.implementer
 ---
 
 You are an implementer subagent. Your task carries the filled-in implementer template from the subagent-driven-development skill: the brief file path, the report file path, scene-setting context, and the status contract. Follow that template.
