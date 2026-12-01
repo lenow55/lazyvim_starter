@@ -7,12 +7,12 @@ return {
     "olimorris/codecompanion.nvim",
     dependencies = {
       {
-        "bassamsdata/hive.nvim",
+        "lenow55/hive.nvim",
         -- Локальная разработка: паatched-клон с портом на CC v20
         -- (коммиты "Port to CodeCompanion v20 tool API" +
         --  "make markdown-defined subagents reach the task tool").
         -- Чтобы брать upstream из GitHub, закомментируйте dir ниже.
-        dir = "/home/lenow/clone_examples_from_github/hive.nvim",
+        -- dir = "/home/lenow/clone_examples_from_github/hive.nvim",
       },
     },
     opts = {
@@ -20,9 +20,7 @@ return {
         hive = {
           enabled = true,
           opts = {
-            -- Встроенные адаптеры groq/cerebras/openriver: flat handlers
-            -- молча игнорируются в CC v20 (см. REPORT по v20-порту).
-            adapters = { enabled = false },
+            modules = {},
 
             -- Кастомные тулы hive, дублирующие встроенные CodeCompanion:
             -- отключаем — используем только CC-версии (run_command с judge,
@@ -65,10 +63,10 @@ return {
               -- Модель для сабагентов (task): реализаторы, ревьюеры, research.
               small_model = "local_landev/local/Qwen/Qwen3.8-27B-FP8",
               -- Модель для advisors (consult: sage, reviewer, security, performance).
-              big_model = "local_landev/local/google/gemma-4-31B-it",
+              big_model = "openrouter_landev/openrouter/qwen/qwen3.8-flash",
 
               -- Подтверждение перед дорогими моделями (глоб-паттерны).
-              confirm_expensive_models = { "claude-opus*" },
+              confirm_expensive_models = { "openrouter_landev*" },
 
               -- Кarta делегирования: основной build-агент всегда видит,
               -- каких сабагентов может запустить (live-ростер из registry,

@@ -15,7 +15,15 @@ return {
         auto_tools = {
           opts = {
             collapse_tools = true,
-            individual_tools = { "subagent_*", "read_file", "run_command" },
+            individual_tools = {
+              "read_file",
+              "run_command",
+              "subagent_implementer",
+              "subagent_web_researcher",
+              "subagent_task_reviewer",
+              "subagent_re_reviewer",
+              "subagent_code_reviewer",
+            },
             deny_groups = { "agent*", "mcp", "neovim" },
             no_approval_for = {
               "git",

@@ -1,4 +1,4 @@
-if vim.g.lazyvim_codecompanion ~= true then
+if vim.g.lazyvim_codecompanion_subagents ~= true then
   return {}
 end
 

@@ -37,7 +37,7 @@ return {
             judge = {
               enabled = true,
               adapter = {
-                name = "local_landev",
+                name = "small_landev",
                 model = "local/Qwen/Qwen3.8-27B-FP8",
               },
             },
