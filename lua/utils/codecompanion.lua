@@ -216,7 +216,7 @@ end
 function M.apply_reasoning_sysmerge_handler(adapter)
   -- ленивый require: на момент загрузки спеков сам codecompanion.nvim ещё не загружен
   local adapter_utils = require("codecompanion.adapters.utils")
-  -- local original_form_messages = adapter.handlers.form_messages
+  local original_form_messages = adapter.handlers.form_messages
   adapter.handlers.form_messages = function(self, messages)
     messages = adapter_utils.merge_system_messages(messages)
     return original_form_messages(self, messages)
