@@ -226,6 +226,49 @@ function M.apply_reasoning_sysmerge_handler(adapter)
   end
 end
 
+---Навешивает на openrouter-адаптер подсчёт токенов.
+---@param adapter CodeCompanion.HTTPAdapter
+function M.apply_setup_openrouter(adapter)
+  -- ленивый require: на момент загрузки спеков сам codecompanion.nvim ещё не загружен
+  -- local adapter_utils = require("codecompanion.adapters.utils")
+  -- local log = require("codecompanion.utils.log")
+  -- adapter.handlers.tokens = function(self, data)
+  --   if data and data ~= "" then
+  --     local data_mod = adapter_utils.clean_streamed_data(data)
+  --     local ok, json = pcall(vim.json.decode, data_mod, { luanil = { object = true } })
+  --
+  --     if not ok then
+  --       log:trace("parse_tokens", "JSON-decoding error: " .. json .. ", input: " .. data_mod)
+  --       return
+  --     end
+  --     if json.usage then
+  --       local result = {
+  --         prompt = json.usage.prompt_tokens,
+  --         completion = json.usage.completion_tokens,
+  --         total = json.usage.total_tokens,
+  --         cached = json.usage.prompt_tokens_details and json.usage.prompt_tokens_details.cached_tokens,
+  --         cost = json.usage.cost,
+  --       }
+  --       log:trace("tokens: %s", vim.inspect(result))
+  --       return result.total
+  --     else
+  --       log:trace("tokens: No usage data found")
+  --     end
+  --   end
+  -- end
+  local original_setup = adapter.handlers.setup
+  adapter.handlers.setup = function(self)
+    local ok = original_setup(self)
+    if not ok then
+      return ok
+    end
+    if self.opts and self.opts.stream then
+      self.parameters.stream = true
+      self.parameters.stream_options = { include_usage = true }
+    end
+  end
+end
+
 ---@param adapter CodeCompanion.HTTPAdapter
 function M.apply_session_handler(adapter)
   ---@param self CodeCompanion.HTTPAdapter

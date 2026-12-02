@@ -102,7 +102,7 @@ return {
       },
       opts = {
         language = "Russian",
-        log_level = "INFO",
+        log_level = "WARN",
       },
     },
     dependencies = {

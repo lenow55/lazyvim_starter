@@ -222,6 +222,7 @@ return {
               ["metadata.trace_user_id"] = cc_utils.metadata_uid,
             }
             cc_utils.apply_session_handler(adapter)
+            cc_utils.apply_setup_openrouter(adapter)
             return adapter
           end,
         },
